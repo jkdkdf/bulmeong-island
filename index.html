@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#0b1a2e">
+  <meta name="description" content="불멍섬 · 스위스 산골 무인도 — 모닥불, 계곡 폭포, 낚시, 해먹 낮잠을 즐기는 힐링 3D 웹">
+  <title>불멍섬 · 스위스 산골 무인도</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🏕️</text></svg>">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="app">
+    <canvas id="scene" aria-label="불멍섬 3D 풍경"></canvas>
+
+    <div id="ui">
+      <header id="topbar">
+        <div id="brand" class="glass">
+          <span class="brand-ic" aria-hidden="true">🏕️</span>
+          <div class="brand-tx">
+            <div class="brand-title">불멍섬</div>
+            <div class="brand-sub">스위스 산골 무인도</div>
+          </div>
+        </div>
+        <div id="topRight">
+          <div id="chips">
+            <div class="chip glass" id="chipPerfect" title="완벽 구이 횟수">😋 완벽 <b id="perfectCount">0</b></div>
+            <div class="chip glass" id="chipFish" title="물고기 도감">🐟 <b id="fishCount">0</b>/7</div>
+          </div>
+          <div id="topBtns">
+            <button id="btnBook" class="pill glass" type="button" aria-label="물고기 도감 열기">📖 도감</button>
+            <button id="btnView" class="pill glass" type="button" aria-label="1인칭 시점으로 바꾸기" aria-pressed="false">👁️ 1인칭</button>
+          </div>
+        </div>
+      </header>
+
+      <div id="nameTags" aria-hidden="true"></div>
+      <div id="bubbleLayer" aria-hidden="true"></div>
+      <div id="toast" role="status" aria-live="polite"></div>
+      <div id="hint">👆 드래그로 둘러보기 · 조이스틱으로 걷기 · 바닥 탭 이동</div>
+
+      <section id="roastPanel" class="glass panel" aria-label="모닥불 굽기" hidden>
+        <div class="rp-head">
+          <span class="rp-title">🔥 모닥불 굽기</span>
+          <span id="roastPct">0%</span>
+        </div>
+        <div class="rp-foods" id="roastFoods" role="group" aria-label="구울 음식 고르기">
+          <button class="food-chip" id="food-potato" type="button">🍠 고구마</button>
+          <button class="food-chip" id="food-marsh" type="button">🍡 마시멜로</button>
+          <button class="food-chip" id="food-pork" type="button">🥓 삼겹살</button>
+        </div>
+        <div class="rp-gauge" id="roastGauge">
+          <div class="gauge-zone" aria-hidden="true"></div>
+          <div class="gauge-fill" id="roastFill"></div>
+          <div class="gauge-knob" id="roastKnob"></div>
+          <div class="gauge-ticks" aria-hidden="true"><span style="left:70%">70</span><span style="left:90%">90</span></div>
+        </div>
+        <div class="rp-foot">
+          <span id="roastMsg">구울 음식을 골라요 🍢</span>
+          <button id="btnTake" class="primary" type="button" hidden>꺼내기</button>
+        </div>
+      </section>
+
+      <div id="joystick">
+        <div id="joyBase" role="application" aria-label="이동 조이스틱">
+          <span class="jarr ju" aria-hidden="true">▲</span>
+          <span class="jarr jd" aria-hidden="true">▼</span>
+          <span class="jarr jl" aria-hidden="true">◀</span>
+          <span class="jarr jr" aria-hidden="true">▶</span>
+          <div id="joyKnob"></div>
+        </div>
+      </div>
+
+      <nav id="dock" class="glass" aria-label="불멍 도구">
+        <button id="btn-roast" class="dock-btn" type="button" aria-label="꼬치 굽기"><span class="ic">🍠</span><span class="lb">굽기</span></button>
+        <button id="btn-log" class="dock-btn" type="button" aria-label="장작 넣기"><span class="ic">🪵</span><span class="lb">장작</span></button>
+        <button id="btn-aurora" class="dock-btn" type="button" aria-label="오로라 가루 뿌리기"><span class="ic">✨</span><span class="lb">가루</span></button>
+        <button id="btn-fish" class="dock-btn" type="button" aria-label="부두 낚시"><span class="ic">🎣</span><span class="lb" id="fishLb">낚시</span></button>
+        <button id="btn-nap" class="dock-btn" type="button" aria-label="해먹 낮잠"><span class="ic">😴</span><span class="lb">해먹</span></button>
+        <button id="btn-letter" class="dock-btn" type="button" aria-label="유리병 편지"><span class="ic">🍾</span><span class="lb">편지</span></button>
+        <button id="btn-valley" class="dock-btn" type="button" aria-label="계곡 보기"><span class="ic">🏞️</span><span class="lb">계곡</span></button>
+        <button id="btn-time" class="dock-btn" type="button" aria-label="시간대 바꾸기"><span class="ic">🌅</span><span class="lb">노을</span></button>
+        <button id="btn-sound" class="dock-btn" type="button" aria-label="자연 소리 켜기" aria-pressed="false"><span class="ic">🔇</span><span class="lb">소리</span></button>
+      </nav>
+
+      <div id="valleyBar" class="bar glass" hidden>
+        <span>🏞️ 계곡 힐링 중 — 폭포와 물소리에 빠져보세요</span>
+        <button id="btnValleyExit" class="primary small" type="button">돌아가기</button>
+      </div>
+      <div id="napBar" class="bar glass" hidden>
+        <span>😴 해먹에서 낮잠 자는 중…</span>
+        <button id="btnWake" class="primary small" type="button">일어나기</button>
+      </div>
+    </div>
+
+    <div id="letterModal" class="modal" hidden>
+      <div class="modal-backdrop"></div>
+      <div class="card letter-card" role="dialog" aria-modal="true" aria-label="호수에서 온 편지">
+        <button id="letterClose" class="x" type="button" aria-label="편지 닫기">✕</button>
+        <div class="letter-top"><span class="letter-ic" aria-hidden="true">🍾</span><span class="letter-no" id="letterNo">#01</span></div>
+        <h2>호수에서 온 편지</h2>
+        <p id="letterText"></p>
+        <p class="letter-from">— 익명의 누군가, 무인도 어딘가에서</p>
+        <div class="card-actions">
+          <button id="letterAnother" class="btn primary" type="button">🍾 다른 편지</button>
+          <button id="letterOk" class="btn ghost" type="button">닫기</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="fishModal" class="modal" hidden>
+      <div class="modal-backdrop"></div>
+      <div class="card fish-card-modal" role="dialog" aria-modal="true" aria-label="물고기 도감">
+        <button id="fishClose" class="x" type="button" aria-label="도감 닫기">✕</button>
+        <h2>🎣 호수 도감</h2>
+        <p id="fishProgress">0 / 7 종 수집</p>
+        <div id="fishGrid"></div>
+      </div>
+    </div>
+
+    <div id="loading">
+      <div class="ld-inner">
+        <div class="ld-fire" aria-hidden="true">🔥</div>
+        <div class="ld-t">불멍섬 불 피우는 중…</div>
+        <div class="ld-sub">스위스 산골 무인도로 떠나는 중</div>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/vendor/three.min.js"></script>
+  <script src="js/vendor/shaders/CopyShader.js"></script>
+  <script src="js/vendor/shaders/LuminosityHighPassShader.js"></script>
+  <script src="js/vendor/shaders/GammaCorrectionShader.js"></script>
+  <script src="js/vendor/postprocessing/EffectComposer.js"></script>
+  <script src="js/vendor/postprocessing/RenderPass.js"></script>
+  <script src="js/vendor/postprocessing/ShaderPass.js"></script>
+  <script src="js/vendor/postprocessing/UnrealBloomPass.js"></script>
+  <script src="js/util.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/world.js"></script>
+  <script src="js/fire.js"></script>
+  <script src="js/props.js"></script>
+  <script src="js/characters.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/gameplay.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
